@@ -5,4 +5,4 @@ App para iPhone con LiDAR (12 Pro o posterior, línea Pro).
 - **Escanear habitación:** planta en **DXF** con capas y colores.
 - **Reparar un archivo 3D:** cierra huecos de un STL, OBJ, PLY o USDZ.
 
-GitHub compila la app en cada cambio: pestaña **Actions** > última ejecución > **Relevador-instalador**.
+GitHub compila la app en cada cambio: sección **Releases** > **Relevador.ipa**.

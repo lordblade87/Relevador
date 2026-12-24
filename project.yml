@@ -1,7 +1,7 @@
 name: Relevador
 options:
   bundleIdPrefix: com.matias
-  deploymentTarget: { iOS: "17.0" }
+  deploymentTarget: { iOS: "18.0" }
 targets:
   Relevador:
     type: application

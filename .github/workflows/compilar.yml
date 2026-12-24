@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   compilar:
     runs-on: macos-latest
@@ -31,6 +31,11 @@ jobs:
           zip -qry Relevador.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: Relevador-instalador, path: Relevador.ipa, if-no-files-found: error }
+      - name: Publicar el instalador
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete instalador --yes --cleanup-tag || true
+          gh release create instalador Relevador.ipa --target "$GITHUB_SHA" --title "Relevador - instalador" --notes "Bajá Relevador.ipa y abrilo con Sideloadly en la PC."
       - name: Captura del ejemplo en el simulador
         continue-on-error: true
         run: |
@@ -53,3 +58,13 @@ jobs:
           path: |
             captura_*.png
             *.log
+      - name: Guardar capturas en la rama capturas
+        if: always()
+        continue-on-error: true
+        run: |
+          ls captura_*.png
+          git config user.name "capturas"; git config user.email "capturas@users.noreply.github.com"
+          mkdir -p /tmp/c; cp captura_*.png /tmp/c/
+          git checkout -q --orphan capturas; git rm -rfq --cached .
+          cp /tmp/c/*.png .; git add -f captura_*.png
+          git commit -qm "capturas"; git push -qf origin capturas
