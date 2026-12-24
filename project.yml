@@ -1,0 +1,37 @@
+name: Relevador
+options:
+  bundleIdPrefix: com.matias
+  deploymentTarget: { iOS: "17.0" }
+targets:
+  Relevador:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["*.js", "*.json", "*.stl"]
+      - { path: App/motor.js, buildPhase: resources }
+      - { path: App/ejemplo.json, buildPhase: resources }
+      - { path: App/ejemplo_objeto.stl, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.matias.relevador
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: App/Malla/malla.h
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        GCC_OPTIMIZATION_LEVEL: "3"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Relevador
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSCameraUsageDescription: Relevador usa la cámara y el LiDAR para medir habitaciones y escanear objetos.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        "UISupportedInterfaceOrientations~ipad": [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

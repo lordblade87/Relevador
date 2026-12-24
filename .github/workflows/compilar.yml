@@ -1,0 +1,55 @@
+name: Compilar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar el motor del plano
+        run: node Pruebas/probar.js
+      - name: Probar el motor de malla
+        run: |
+          c++ -O2 -std=c++17 Pruebas/probar_malla.cpp App/Malla/malla.cpp -o probar_malla
+          ./probar_malla
+      - name: Preparar el proyecto
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Compilar para iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project Relevador.xcodeproj -scheme Relevador -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee iphone.log | grep -E "error:|BUILD "
+      - name: Armar el instalador
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Relevador.app Payload/
+          zip -qry Relevador.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Relevador-instalador, path: Relevador.ipa, if-no-files-found: error }
+      - name: Captura del ejemplo en el simulador
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild -project Relevador.xcodeproj -scheme Relevador -destination 'generic/platform=iOS Simulator' -derivedDataPath sim CODE_SIGNING_ALLOWED=NO build 2>&1 | tee simulador.log | grep -E "error:|BUILD "
+          DEV=$(xcrun simctl list devices available | grep "iPhone" | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" sim/Build/Products/Debug-iphonesimulator/Relevador.app
+          xcrun simctl launch "$DEV" com.matias.relevador -demo
+          sleep 12
+          xcrun simctl io "$DEV" screenshot captura_plano.png
+          xcrun simctl terminate "$DEV" com.matias.relevador || true
+          xcrun simctl launch "$DEV" com.matias.relevador -demoObjeto
+          sleep 25
+          xcrun simctl io "$DEV" screenshot captura_objeto.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revision
+          path: |
+            captura_*.png
+            *.log
